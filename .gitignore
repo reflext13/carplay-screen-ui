@@ -12,3 +12,4 @@ build/emu/lib/
 build/emu/dl/
 build/run-*/
 *firmware*.bin
+installer/my-backup/
