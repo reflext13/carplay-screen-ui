@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Stand-in for the flash tool and display, for rehearsing ramtest.sh. FAULT=os|ram|usb|write makes it misbehave. Logs every command."""
+import sys,os,struct; D=os.environ['FAKE']; F=os.environ.get('FAULT',''); H=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[1:]; M=D+'/mem'; open(D+'/log','a').write(' '.join(a)+'\n')
+def rd(x,n):
+    with open(M,'rb') as f: f.seek(x-0x40000000 if x>=0x40000000 else x+0x5000000); return f.read(n).ljust(n,b'\0')
+def wr(x,b):
+    with open(M,'r+b') as f: f.seek(x-0x40000000 if x>=0x40000000 else x+0x5000000); f.write(b)
+if not os.path.exists(M): open(M,'wb').truncate(0x6000000)
+n=lambda s:int(s,0)
+if os.path.exists(D+'/gone'): sys.exit(1)
+if a[0]=='version': print('AWUSBFEX ID=0x00185900(D1/F133)')
+elif a[:2]==['spinor','read']: open(a[4],'wb').write(open(H+'/../../../build/nissan-firmware.bin','rb').read()[n(a[2]):n(a[2])+n(a[3])])
+elif a[0]=='spinor': print('WRITE TO STORAGE!'); open(D+'/log','a').write('STORAGE\n')
+elif a[0]=='write': b=open(a[2],'rb').read(); wr(n(a[1]),b[:-1]+b'\xff' if F=='write' and len(b)>1000000 else b)
+elif a[0]=='read': open(a[3],'wb').write(rd(n(a[1]),n(a[2])))
+elif a[0]=='write32': wr(n(a[1]),struct.pack('<I',n(a[2])))
+elif a[0]=='read32': print('0x%08x'%struct.unpack('<I',rd(n(a[1]),4)))
+elif a[0]=='exec' and n(a[1])==0x20000:
+    o=bytearray(open(H+'/../out/os-expected.bin','rb').read()); o[36:44]=b'12345678'; o[5000]^=F=='os'; wr(0x40000000,o); F!='ram' and wr(0x43fff000,struct.pack('<I',0x4e4f5445)); F=='usb' and open(D+'/gone','w'); sys.exit(1)

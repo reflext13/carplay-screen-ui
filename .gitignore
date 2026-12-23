@@ -1,0 +1,14 @@
+__pycache__/
+app/app.bin
+app/app.elf
+app/assets.bin
+app/device/out/
+backup/
+analysis/rootfs/
+analysis/parts/
+analysis/settings/
+build/emu/app.bin
+build/emu/lib/
+build/emu/dl/
+build/run-*/
+*firmware*.bin
