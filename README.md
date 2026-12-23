@@ -1,6 +1,8 @@
-# Nissan Note E11 head unit
+# CarPlay screen UI
 
-Menu software for a CarPlay display (MCU `XFH-20250509-1043`, OS `F133-20220107`, 1024x600).
+A redesigned UI for a CarPlay screen that's being used in a Nissan Note E11.
+
+Display: MCU `XFH-20250509-1043`, OS `F133-20220107`, 1024x600.
 
 | Folder | What it is | State |
 |---|---|---|
